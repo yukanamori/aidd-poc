@@ -37,7 +37,9 @@ wait_for "http://127.0.0.1:$BE_PORT/api/healthz" backend "$LOG_DIR/backend.log"
 
 # フロントエンド(本番ビルド + preview。/api は preview.proxy でBEへ)
 (cd "$ROOT/frontend" && npx vite build --logLevel error)
-(cd "$ROOT/frontend" && npx vite preview --port $FE_PORT --strictPort >"$LOG_DIR/frontend.log" 2>&1) &
+# --host 127.0.0.1 を明示する: CI環境ではlocalhostが::1(IPv6)に解決され、
+# 既定バインドだと 127.0.0.1 へのヘルスチェック・Playwright接続が失敗する(T-009)
+(cd "$ROOT/frontend" && npx vite preview --host 127.0.0.1 --port $FE_PORT --strictPort >"$LOG_DIR/frontend.log" 2>&1) &
 FE_PID=$!
 wait_for "http://127.0.0.1:$FE_PORT/" frontend "$LOG_DIR/frontend.log"
 
