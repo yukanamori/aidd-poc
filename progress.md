@@ -147,3 +147,25 @@ implementer(claude-sonnet)がGREEN化 → reviewer(fable-5)承認記録 → pr.s
   自己修正ラウンドで implementer.md を明文化する
 - test-author教訓: コンポーネントprops契約を跨ぎチケットで固定する際は拡張性を
   考慮する(T-005でBoard.onDeleteが省略可能になった経緯)
+
+### イテレーション6: T-006(IaC)/ T-007(DynamoDBアダプタ+Lambda)
+
+**実施:**
+- T-006: Terraform(S3+CloudFront OAC / API GW / Lambda arm64 / DynamoDB)を
+  architect(fable-5)が実装。G4.1/G4.2 が SKIP→PASS、**全27ゲートSKIP=0**。
+  docs/deployment.md(実行しない理由・手順・TOCTOU制約)作成
+- T-007: DynamoDBアダプタをimplementer(sonnet)が実装(48kトークン、差し戻し0)。
+  narrow interface + fake で実AWSなしに単体検証。**既存のhttpapi/app/domainを
+  一切変更せずに永続化を差し替えられた** = ポート&アダプターによる文脈分離の実証
+- IaCチケットの「RED」は G4ゲートのSKIP→PASS で代替(宣言的IaCにはテスト先行の
+  概念がそのまま適用できない。振り返りに記載)
+
+**自己修正ラウンド(イテレーション7)への入力リスト:**
+1. implementer契約の曖昧さ(新規テスト追加の可否)→ implementer.md 明文化
+2. 「ゲート定義の変更はチケットを分ける」運用ルール → CLAUDE.md 追記
+3. ドキュメントの相対リンク切れが未検出 → G5.7(リンクチェック)追加
+4. run-e2e.sh の固定パス /tmp/kanban-server → mktemp化(T-001レビュー指摘)
+5. 「ゲートは導入時に一度本物のエラーで失敗させて検証する」原則(G1.1空回り事件)
+   → quality-gates.md 運用ルールに追加
+6. E2Eのサーバ状態共有・IaC SAST(tfsec等)・E2Eリセットseam → 残課題として
+   retrospective.md へ
