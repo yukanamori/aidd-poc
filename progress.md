@@ -213,3 +213,14 @@ ADR-0003の「認証が回復したら実GitHubへ移行する」に従い docs/
 - 教訓: 「ローカルCI=実CI」はスクリプト共有(単一の真実)だけでは成立しない。
   実行環境(プリインストール、名前解決)の差分は実CIでしか検出できない
   → retrospective.md に欠陥クラスとして追記
+
+### 人間の判断(2026-07-06): public化 + Docker導入の両方を採択
+
+- **public化**: 実施済み(`gh repo edit --visibility public`)。ブランチ保護
+  (required check=verify、force push禁止、enforce_admins)を設定する
+- **運用切替**: 保護後はmainへの直pushが通らないため、以降のチケットは
+  実GitHub PRフロー(push → gh pr create → CI green → gh pr merge)に切替。
+  CLAUDE.md ルール2を更新。pr.sh はオフライン時のフォールバックに降格
+- **Docker**: devcontainer.json に docker-in-docker featureを追加。
+  **人間によるコンテナリビルド待ち**。リビルド後に T-010(LocalStack統合テスト+
+  terraform plan)へ着手する。再開手順: `docker info` 確認 → `bash scripts/ticket.sh start T-010`

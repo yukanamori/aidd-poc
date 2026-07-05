@@ -9,7 +9,11 @@
 1. **完了判定は `make verify` が下す。** 自己評価で完了と言わない。
    FAILを無視・抑制しない(基準がおかしい場合はADRを起こして変更する)
 2. **main へ直接コミットしない。** 変更は必ずチケット(`tickets/T-NNN-*.md`)→
-   ブランチ `feat/T-NNN` → `scripts/pr.sh` 経由でマージする(hooksでも遮断される)
+   ブランチ `feat/T-NNN` → PR経由でマージする(hooksでも遮断される)。
+   gh認証済み(2026-07-06以降)のため **実GitHub PRフロー**を使う:
+   `git push origin feat/T-NNN` → `gh pr create` → CI(verify)green → レビュー記録 →
+   `gh pr merge --merge`。mainはブランチ保護(required check=verify)されており
+   直pushは通らない。`scripts/pr.sh` はオフライン時のフォールバック
 3. **テストは仕様である。** 実装タスク中に既存テスト・受入テストを書き換えない。
    テスト変更が必要ならPR説明に理由を書き、reviewerの承認を得る
 4. **force push・履歴改変は禁止**(hooksで遮断される)
