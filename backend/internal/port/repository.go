@@ -19,4 +19,6 @@ type TaskRepository interface {
 	Get(ctx context.Context, id string) (domain.Task, error)
 	// Update は既存タスクを更新する。見つからない場合は ErrNotFound を返す。
 	Update(ctx context.Context, task domain.Task) error
+	// Delete はIDでタスクを削除する。見つからない場合は ErrNotFound を返す。
+	Delete(ctx context.Context, id string) error
 }

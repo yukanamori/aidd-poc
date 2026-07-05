@@ -9,9 +9,10 @@ const COLUMNS: { status: Status; label: string }[] = [
 interface BoardProps {
   tasks: Task[]
   onMove: (id: string, to: Status) => void
+  onDelete?: (id: string) => void
 }
 
-export default function Board({ tasks, onMove }: BoardProps) {
+export default function Board({ tasks, onMove, onDelete }: BoardProps) {
   return (
     <div className="board">
       {COLUMNS.map(({ status, label }, index) => (
@@ -33,6 +34,9 @@ export default function Board({ tasks, onMove }: BoardProps) {
                       →
                     </button>
                   )}
+                  <button type="button" onClick={() => onDelete?.(t.id)}>
+                    ×
+                  </button>
                 </li>
               ))}
           </ul>

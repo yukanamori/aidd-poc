@@ -101,6 +101,19 @@ func NewHandler(svc *app.TaskService) http.Handler {
 		writeJSON(w, http.StatusOK, toDTO(task))
 	})
 
+	mux.HandleFunc("DELETE /api/tasks/{id}", func(w http.ResponseWriter, r *http.Request) {
+		if err := svc.DeleteTask(r.Context(), r.PathValue("id")); err != nil {
+			switch {
+			case errors.Is(err, app.ErrTaskNotFound):
+				writeError(w, http.StatusNotFound, "not_found", err.Error())
+			default:
+				writeError(w, http.StatusInternalServerError, "internal", err.Error())
+			}
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+
 	return mux
 }
 
