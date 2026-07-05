@@ -23,6 +23,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # ubuntu-latest に terraform は同梱されない(T-008で実CIにて判明)。
+      # バージョンは scripts/tool-versions.env の固定値と同期する
+      - name: Read pinned tool versions
+        id: versions
+        run: grep '^TERRAFORM_VERSION=' scripts/tool-versions.env >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ steps.versions.outputs.TERRAFORM_VERSION }}
+          terraform_wrapper: false
       - name: Install pinned analysis tools
         run: make tools
       - name: Install Playwright browsers (E2E)

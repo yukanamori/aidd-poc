@@ -14,26 +14,31 @@ cleanup() {
 }
 trap cleanup EXIT
 
-wait_for() { # url name
-  for _ in $(seq 1 50); do
+LOG_DIR=$(mktemp -d)
+
+wait_for() { # url name logfile
+  # CIの遅い環境を考慮して最大30秒待つ(T-008)。失敗時はサーバログを出して診断可能にする
+  for _ in $(seq 1 60); do
     curl -sf "$1" >/dev/null 2>&1 && return 0
-    sleep 0.2
+    sleep 0.5
   done
-  echo "NG: $2 が起動しない($1)"; return 1
+  echo "NG: $2 が起動しない($1)。ログ:"
+  cat "$3" 2>/dev/null
+  return 1
 }
 
 # バックエンド(インメモリ)。ビルド先は共有/tmpの固定パスを避ける(T-001レビュー指摘)
 BIN_DIR=$(mktemp -d)
-trap 'rm -rf "$BIN_DIR"; cleanup' EXIT
+trap 'rm -rf "$BIN_DIR" "$LOG_DIR"; cleanup' EXIT
 (cd "$ROOT/backend" && go build -o "$BIN_DIR/kanban-server" ./cmd/server)
-PORT=$BE_PORT "$BIN_DIR/kanban-server" &
+PORT=$BE_PORT "$BIN_DIR/kanban-server" >"$LOG_DIR/backend.log" 2>&1 &
 BE_PID=$!
-wait_for "http://127.0.0.1:$BE_PORT/api/healthz" backend
+wait_for "http://127.0.0.1:$BE_PORT/api/healthz" backend "$LOG_DIR/backend.log"
 
 # フロントエンド(本番ビルド + preview。/api は preview.proxy でBEへ)
 (cd "$ROOT/frontend" && npx vite build --logLevel error)
-(cd "$ROOT/frontend" && npx vite preview --port $FE_PORT --strictPort >/dev/null 2>&1) &
+(cd "$ROOT/frontend" && npx vite preview --port $FE_PORT --strictPort >"$LOG_DIR/frontend.log" 2>&1) &
 FE_PID=$!
-wait_for "http://127.0.0.1:$FE_PORT/" frontend
+wait_for "http://127.0.0.1:$FE_PORT/" frontend "$LOG_DIR/frontend.log"
 
 cd "$ROOT/e2e" && npx playwright test
