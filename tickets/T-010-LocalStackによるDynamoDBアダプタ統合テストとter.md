@@ -16,24 +16,24 @@ created: 2026-07-05
 
 統合テスト(実LocalStack、実AWSは呼ばない):
 
-- [ ] Given LocalStackのDynamoDB When 統合テスト(ビルドタグ `integration` 等で
+- [x] Given LocalStackのDynamoDB When 統合テスト(ビルドタグ `integration` 等で
       単体と分離)を実行する Then dynamodbアダプタの List/Get/Create/Update/Delete が
       実DynamoDB API相手にfake検証(T-007)と同じ契約を満たす
-- [ ] Given 条件付き書き込み When 既存IDへCreate/未存在IDへUpdate Then
+- [x] Given 条件付き書き込み When 既存IDへCreate/未存在IDへUpdate Then
       実DynamoDBの ConditionalCheckFailedException 経由で port.ErrNotFound 等に
       変換される(fakeの模擬が実挙動と一致することの確認)
 
 IaC:
 
-- [ ] Given LocalStackエンドポイント設定 When `terraform plan` Then エラーなく
+- [x] Given LocalStackエンドポイント設定 When `terraform plan` Then エラーなく
       計画が生成される(validateより深い検証。applyはしない)
 
 ゲート:
 
-- [ ] 統合テストはローカル専用ターゲット(例: `make verify-integration`)とし、
+- [x] 統合テストはローカル専用ターゲット(例: `make verify-integration`)とし、
       既存の `make verify`(CI)には含めない(CIランナーにLocalStackが無いため。
       含める場合はci.ymlへのservices追加を別チケットで)
-- [ ] `make verify` は引き続き FAIL=0
+- [x] `make verify` は引き続き FAIL=0
 
 ## 文脈ポインタ
 

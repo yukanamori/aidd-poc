@@ -224,3 +224,25 @@ ADR-0003の「認証が回復したら実GitHubへ移行する」に従い docs/
 - **Docker**: devcontainer.json に docker-in-docker featureを追加。
   **人間によるコンテナリビルド待ち**。リビルド後に T-010(LocalStack統合テスト+
   terraform plan)へ着手する。再開手順: `docker info` 確認 → `bash scripts/ticket.sh start T-010`
+
+## 2026-07-05〜: イテレーション8(T-010、初の実GitHub PRフロー)
+
+- **環境**: devcontainerリビルド完了(docker-in-docker有効、`docker info` 成功)。
+  ただしリビルドでコンテナ内の Go / Terraform / Node 本体と Playwright ブラウザが
+  消失(`/workspaces` と `.tools/bin` は永続ボリュームで残存)。
+  tool-versions.env どおり go1.26.4 / terraform 1.15.7 / node 22 の arm64版を再導入
+  - 教訓(詰まり③の再演): リビルドは環境を初期化する。ツール導入を
+    devcontainer features か postCreateCommand に寄せるのが恒久対応(残課題)
+- **T-010**: LocalStack統合テスト+terraform plan検証
+  - `backend/internal/adapter/dynamodb/repo_integration_test.go`(ビルドタグ
+    `integration` で単体と分離)。実LocalStackのDynamoDB相手にT-007のfake契約と
+    同一の契約(CRUD往復・ErrNotFound変換・ConditionalCheckFailedException実挙動)
+    を7テストで検証、全PASS
+  - `make verify-integration`(scripts/verify-integration.sh): LocalStack起動
+    (イメージは tool-versions.env の LOCALSTACK_IMAGE=4.4 に固定)→ IT1統合テスト
+    → IT2 `terraform plan`(AWS_ENDPOINT_URL でLocalStackへ。applyせず計画生成成功)
+  - CI(make verify)には含めない(受入基準どおり。CIランナーにLocalStackなし)。
+    `make verify` は PASS=28 SKIP=0 FAIL=0 を維持
+  - 発見: 統合テストが aws-sdk の `aws`/`credentials` を直接importしたことで
+    G6.1(`go mod tidy -diff`)が正しくFAIL → tidyで解消。ゲートが依存の
+    direct/indirect 乖離を検出できることの実証
