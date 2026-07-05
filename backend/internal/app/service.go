@@ -73,6 +73,17 @@ func (s *TaskService) MoveTask(ctx context.Context, id string, to domain.Status)
 	return task, nil
 }
 
+// DeleteTask はIDでタスクを削除する。存在しないIDは ErrTaskNotFound を返す。
+func (s *TaskService) DeleteTask(ctx context.Context, id string) error {
+	if err := s.repo.Delete(ctx, id); err != nil {
+		if errors.Is(err, port.ErrNotFound) {
+			return fmt.Errorf("タスク %q: %w", id, ErrTaskNotFound)
+		}
+		return err
+	}
+	return nil
+}
+
 // countByStatus は指定した状態のタスク数を数える(WIP制限の判定に使う)。
 func (s *TaskService) countByStatus(ctx context.Context, status domain.Status) (int, error) {
 	tasks, err := s.repo.List(ctx)

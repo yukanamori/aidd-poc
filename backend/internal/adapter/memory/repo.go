@@ -58,3 +58,16 @@ func (r *TaskRepository) Update(_ context.Context, task domain.Task) error {
 	}
 	return port.ErrNotFound
 }
+
+// Delete はIDでタスクを削除する。見つからない場合は port.ErrNotFound を返す。
+func (r *TaskRepository) Delete(_ context.Context, id string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i, t := range r.tasks {
+		if t.ID == id {
+			r.tasks = append(r.tasks[:i], r.tasks[i+1:]...)
+			return nil
+		}
+	}
+	return port.ErrNotFound
+}
