@@ -1,7 +1,7 @@
 ---
 id: T-007
 title: DynamoDBアダプタとLambdaエントリポイント
-status: in_progress
+status: review
 labels: infra
 created: 2026-07-05
 ---
