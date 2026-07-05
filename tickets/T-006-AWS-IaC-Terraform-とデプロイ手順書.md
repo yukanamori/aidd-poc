@@ -1,7 +1,7 @@
 ---
 id: T-006
 title: AWS IaC(Terraform)とデプロイ手順書
-status: review
+status: done
 labels: infra
 created: 2026-07-05
 ---
