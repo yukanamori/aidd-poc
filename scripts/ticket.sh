@@ -29,7 +29,8 @@ case "${1:-}" in
     n=1
     while compgen -G "$TICKETS/T-$(printf '%03d' "$n")-*.md" >/dev/null; do n=$((n+1)); done
     id="T-$(printf '%03d' "$n")"
-    slug=$(echo "$title" | tr ' /:*?"<>|' '-' | cut -c1-40)
+    # バイト切り詰めで多バイト文字が壊れないよう、iconv -c で不正シーケンスを除去する
+    slug=$(echo "$title" | tr ' /:*?"<>|()' '-' | head -c 60 | iconv -c -f UTF-8 -t UTF-8)
     f="$TICKETS/$id-$slug.md"
     cat > "$f" <<EOF
 ---
