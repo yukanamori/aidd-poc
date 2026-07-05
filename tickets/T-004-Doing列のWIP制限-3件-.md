@@ -1,7 +1,7 @@
 ---
 id: T-004
 title: Doing列のWIP制限(3件)
-status: in_progress
+status: review
 labels: feature
 created: 2026-07-05
 ---
