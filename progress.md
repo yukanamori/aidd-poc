@@ -32,3 +32,21 @@
 
 **実施:**
 - plan.md / progress.md / ADR基盤(0001: ADR採用, 0002: リポジトリ戦略, 0003: 環境制約への対応)を作成
+- イテレーション0完了コミット: `8de89c8`
+
+### イテレーション1: フェーズ0(品質基準の定義とゲート実装)
+
+**実施:**
+- `docs/quality-gates.md`(G1〜G6、24ゲート)、`scripts/verify.sh`、`scripts/check-consistency.sh`、
+  `scripts/install-tools.sh`、`scripts/tool-versions.env`、`Makefile` を作成 → ADR-0004
+- 初回 `make verify`: PASS=4 SKIP=20 FAIL=0(green)
+
+**詰まり③: Goツールチェーンがamd64版でGCクラッシュ(SIGSEGV / bad pointer in Go heap)**
+- 症状: `go install` / `go run` がランタイムパニック。GODEBUG=http2client=0、
+  asyncpreemptoff=1、GOMAXPROCS=1 いずれも効果なし
+- 原因: カーネルは aarch64(Docker Desktop VM)なのに `/usr/local/go` が
+  **linux/amd64版**(エミュレーション実行)。Terraformも同様にamd64だった
+- 解決: go1.26.4 linux-arm64 と terraform 1.15.7 linux_arm64 を公式配布物から
+  取得して差し替え(sudo)。`go run` でHTTP取得まで動作確認済み
+- 教訓: 「ツールが存在する」だけでなく「アーキテクチャが一致する」ことも
+  環境検証に含めるべき(ワークフロー資料のオンボーディング節に反映する)
