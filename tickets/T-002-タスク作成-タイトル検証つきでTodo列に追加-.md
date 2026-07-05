@@ -1,7 +1,7 @@
 ---
 id: T-002
 title: タスク作成(タイトル検証つきでTodo列に追加)
-status: ready
+status: done
 labels: feature
 created: 2026-07-05
 ---
