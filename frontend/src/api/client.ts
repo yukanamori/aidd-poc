@@ -1,5 +1,5 @@
 // APIクライアント。fetch呼び出しはこのモジュールに集約する(CLAUDE.md)。
-import type { ApiErrorBody, Task } from './types'
+import type { ApiErrorBody, Status, Task } from './types'
 
 export class ApiError extends Error {
   readonly code: string
@@ -36,5 +36,13 @@ export async function createTask(title: string): Promise<Task> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title }),
+  })
+}
+
+export async function moveTask(id: string, to: Status): Promise<Task> {
+  return request<Task>(`/api/tasks/${id}/move`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ to }),
   })
 }
