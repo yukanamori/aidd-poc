@@ -10,4 +10,5 @@ import (
 // TaskRepository はタスク永続化のポート。アダプタ(memory / dynamodb)が実装する。
 type TaskRepository interface {
 	List(ctx context.Context) ([]domain.Task, error)
+	Create(ctx context.Context, task domain.Task) error
 }

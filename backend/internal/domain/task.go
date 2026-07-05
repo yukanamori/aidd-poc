@@ -28,13 +28,13 @@ func ParseStatus(s string) (Status, error) {
 // Task はボード上の1タスク。
 type Task struct {
 	ID        string
-	Title     string
+	Title     TaskTitle
 	Status    Status
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
 
 // NewTask は Todo 状態の新規タスクを作る。
-func NewTask(id, title string, now time.Time) Task {
+func NewTask(id string, title TaskTitle, now time.Time) Task {
 	return Task{ID: id, Title: title, Status: StatusTodo, CreatedAt: now, UpdatedAt: now}
 }

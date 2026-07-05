@@ -3,6 +3,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"time"
 
@@ -22,7 +23,7 @@ type TaskDTO struct {
 func toDTO(t domain.Task) TaskDTO {
 	return TaskDTO{
 		ID:        t.ID,
-		Title:     t.Title,
+		Title:     string(t.Title),
 		Status:    string(t.Status),
 		CreatedAt: t.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt: t.UpdatedAt.UTC().Format(time.RFC3339),
@@ -48,6 +49,26 @@ func NewHandler(svc *app.TaskService) http.Handler {
 			dtos = append(dtos, toDTO(t))
 		}
 		writeJSON(w, http.StatusOK, map[string][]TaskDTO{"tasks": dtos})
+	})
+
+	mux.HandleFunc("POST /api/tasks", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Title string `json:"title"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "bad_request", "リクエストボディが不正です")
+			return
+		}
+		task, err := svc.CreateTask(r.Context(), body.Title)
+		if err != nil {
+			if errors.Is(err, domain.ErrInvalidTitle) {
+				writeError(w, http.StatusBadRequest, "invalid_title", err.Error())
+				return
+			}
+			writeError(w, http.StatusInternalServerError, "internal", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusCreated, toDTO(task))
 	})
 
 	return mux

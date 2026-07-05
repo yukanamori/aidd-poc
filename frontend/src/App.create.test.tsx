@@ -34,9 +34,7 @@ describe('App作成フロー (T-002)', () => {
     const user = userEvent.setup()
     const created = task({ id: 'a1', title: '牛乳を買う' })
     vi.mocked(api.createTask).mockResolvedValue(created)
-    vi.mocked(api.listTasks)
-      .mockResolvedValueOnce([])
-      .mockResolvedValue([created])
+    vi.mocked(api.listTasks).mockResolvedValueOnce([]).mockResolvedValue([created])
 
     render(<App />)
     await user.type(await screen.findByRole('textbox', { name: 'タスクのタイトル' }), '牛乳を買う')

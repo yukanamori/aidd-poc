@@ -30,3 +30,11 @@ export async function listTasks(): Promise<Task[]> {
   const body = await request<{ tasks: Task[] }>('/api/tasks')
   return body.tasks
 }
+
+export async function createTask(title: string): Promise<Task> {
+  return request<Task>('/api/tasks', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title }),
+  })
+}
