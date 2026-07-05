@@ -66,7 +66,7 @@
 
 | ID | 基準 | 合格条件 |
 |----|------|----------|
-| G6.1 | 依存ロック | `frontend/package-lock.json`(FE存在時)・`backend/go.sum`(BE存在時)が存在し、`go mod tidy -diff` 差分0 |
+| G6.1 | 依存ロック | `frontend/package-lock.json`(FE存在時)・`backend/go.sum`(BE存在時かつ依存が1つ以上ある場合)が存在し、`go mod tidy -diff` 差分0 |
 | G6.2 | ツールバージョン固定 | Goツール類のバージョンが `scripts/tool-versions.env` に固定され、インストールはそれを参照 |
 
 ## 運用ルール

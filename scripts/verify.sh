@@ -109,7 +109,8 @@ fi
 ### G6: ビルド再現性(常時)
 G61_CMD="true"
 $HAS_FE && G61_CMD="$G61_CMD && test -f '$ROOT/frontend/package-lock.json'"
-$HAS_BE && G61_CMD="$G61_CMD && test -f '$ROOT/backend/go.sum' && (cd '$ROOT/backend' && go mod tidy -diff)"
+# go.sum は依存が1つ以上ある場合のみ生成される(依存ゼロなら存在しなくて正)
+$HAS_BE && G61_CMD="$G61_CMD && (cd '$ROOT/backend' && { ! grep -q '^require' go.mod || test -f go.sum; } && go mod tidy -diff)"
 gate G6.1 "依存ロックファイル+go mod tidy差分0" "$G61_CMD"
 gate G6.2 "ツールバージョン固定" \
   "grep -q STATICCHECK_VERSION '$ROOT/scripts/tool-versions.env' && grep -q ACTIONLINT_VERSION '$ROOT/scripts/tool-versions.env' && grep -q 'tool-versions.env' '$ROOT/scripts/install-tools.sh'"

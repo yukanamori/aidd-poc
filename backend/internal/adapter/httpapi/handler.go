@@ -1,0 +1,73 @@
+// Package httpapi は REST API アダプタ。ユースケース(app)を HTTP に写像する。
+package httpapi
+
+import (
+	"encoding/json"
+	"net/http"
+	"time"
+
+	"kanban/internal/app"
+	"kanban/internal/domain"
+)
+
+// TaskDTO はAPIのタスク表現(契約は frontend/src/api/types.ts と1:1)。
+type TaskDTO struct {
+	ID        string `json:"id"`
+	Title     string `json:"title"`
+	Status    string `json:"status"`
+	CreatedAt string `json:"createdAt"`
+	UpdatedAt string `json:"updatedAt"`
+}
+
+func toDTO(t domain.Task) TaskDTO {
+	return TaskDTO{
+		ID:        t.ID,
+		Title:     t.Title,
+		Status:    string(t.Status),
+		CreatedAt: t.CreatedAt.UTC().Format(time.RFC3339),
+		UpdatedAt: t.UpdatedAt.UTC().Format(time.RFC3339),
+	}
+}
+
+// NewHandler はAPI全ルートを備えた http.Handler を返す。
+func NewHandler(svc *app.TaskService) http.Handler {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+
+	mux.HandleFunc("GET /api/tasks", func(w http.ResponseWriter, r *http.Request) {
+		tasks, err := svc.ListTasks(r.Context())
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "internal", err.Error())
+			return
+		}
+		dtos := make([]TaskDTO, 0, len(tasks))
+		for _, t := range tasks {
+			dtos = append(dtos, toDTO(t))
+		}
+		writeJSON(w, http.StatusOK, map[string][]TaskDTO{"tasks": dtos})
+	})
+
+	return mux
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+type errorBody struct {
+	Error errorDetail `json:"error"`
+}
+
+type errorDetail struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+func writeError(w http.ResponseWriter, status int, code, message string) {
+	writeJSON(w, status, errorBody{Error: errorDetail{Code: code, Message: message}})
+}
