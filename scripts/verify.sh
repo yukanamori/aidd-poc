@@ -90,6 +90,11 @@ if compgen -G "$ROOT/.github/workflows/*.yml" >/dev/null; then
 else
   skip G5.3 ".github/workflows 未作成"
 fi
+if [ -d "$ROOT/scripts/mermaid-check/node_modules" ] || (cd "$ROOT/scripts/mermaid-check" && npm ci --silent); then
+  gate G5.5 "Mermaid構文検証" "node '$ROOT/scripts/mermaid-check/check.mjs'"
+else
+  fail G5.5 "mermaid-check の依存インストール失敗"
+fi
 if compgen -G "$ROOT/tickets/T-*.md" >/dev/null; then
   gate G5.4 "チケット形式" "bash '$ROOT/scripts/check-tickets.sh'"
 else
