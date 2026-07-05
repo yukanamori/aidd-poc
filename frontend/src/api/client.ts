@@ -1,0 +1,32 @@
+// APIクライアント。fetch呼び出しはこのモジュールに集約する(CLAUDE.md)。
+import type { ApiErrorBody, Task } from './types'
+
+export class ApiError extends Error {
+  readonly code: string
+  readonly status: number
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, init)
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as ApiErrorBody | null
+    throw new ApiError(
+      res.status,
+      body?.error.code ?? 'unknown',
+      body?.error.message ?? `HTTP ${res.status}`,
+    )
+  }
+  return (await res.json()) as T
+}
+
+export async function listTasks(): Promise<Task[]> {
+  const body = await request<{ tasks: Task[] }>('/api/tasks')
+  return body.tasks
+}
