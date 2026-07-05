@@ -1,7 +1,7 @@
 ---
 id: T-009
 title: vite previewのIPv6バインドでE2EがCIで失敗する(T-008残)
-status: ready
+status: in_progress
 labels: ci
 created: 2026-07-05
 ---
