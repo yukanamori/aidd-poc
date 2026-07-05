@@ -187,3 +187,20 @@ implementer(claude-sonnet)がGREEN化 → reviewer(fable-5)承認記録 → pr.s
   - ゲート: PASS=28 SKIP=0 FAIL=0
   - 成果物: 資料・ADR10本・振り返り・README(突合G5.1/リンクG5.7 green)
   - 証跡: PRマージ7件(全件Gates記録付き)/全チケットdone/レビュー承認7件
+
+## 2026-07-06(追記): 実GitHubへの移行(ADR-0003 復帰条件の発動)
+
+人間がgh CLIをセットアップ(アカウント: yukanamori)。ミッション完了後だが、
+ADR-0003の「認証が回復したら実GitHubへ移行する」に従い docs/github-migration.md を実行:
+
+- リポジトリ作成&push: `yukanamori/aidd-poc`(private)。main + feat/T-001〜007 全ブランチ
+- ラベル7種(ai:ready 等 + scaffold/feature/infra)作成
+  - 発見: 移行スクリプトがチケットのカスタムラベル(scaffold等)の事前作成を
+    想定していなかった → ラベル追加で解消(スクリプト自体の改善は残課題)
+- Issues #1〜#7: tickets-to-issues.sh で全チケット移行成功
+- claude.yml: 各Issueのラベル付与イベントで起動し、`ai:ready` 以外は全てskip
+  — ガード条件が実Actionsで設計通り動作することを確認
+- **ブランチ保護は403**: private リポジトリの無料プランでは利用不可
+  (GitHub Pro化 or public化が必要)。ローカルhooksによる保護は引き続き有効。
+  → 対応は人間の判断事項(可視性の変更は勝手に行わない)
+- ci.yml(make verify)が push トリガで実Actions実行中 → 結果は追記する
