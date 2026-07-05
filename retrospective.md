@@ -36,6 +36,8 @@ IaC(Terraform)で開発した。7チケットすべてが
 | 5 | ticket.sh の多バイトslug切り詰めで不正UTF-8ファイル名 | iconv -c で修正 | progress.md 詰まり④ |
 | 6 | 環境前提の崩れ(gh未認証 / Docker無し / Goがamd64版でSEGV) | ローカル・シミュレーション戦略 + arm64差し替え | ADR-0003, progress.md |
 | 7 | E2Eがspec間でサーバ状態を共有(T-004が先行specの残タスクで不安定化) | ドレーン前処理で対処(恒久策は残課題) | progress.md |
+| 8 | **ローカルCIと実CIの環境差分**(実GitHub移行後に判明): ubuntu-latestにterraform非同梱、localhostのIPv6解決でvite previewに到達不能 | T-008(setup-terraform+診断ログ)/T-009(--host明示)→ 実CI success。「スクリプト共有だけではCI同一性は成立しない。環境差分は実CIでしか出ない」を教訓化 | progress.md 2026-07-06 |
+| 9 | T-008を受入基準(実CI success)未達のままクローズ | T-009レビューで「マージ後確認の完了を記録条件」に運用修正。「マージ後でしか検証できない受入基準」の扱いは残課題 | T-009レビュー |
 
 ## 4. モデル割当(ADR-0008)の実測評価
 
@@ -54,8 +56,10 @@ IaC(Terraform)で開発した。7チケットすべてが
    リセットエンドポイント(ビルドタグ分離)を導入する
 2. **WIP制限のTOCTOU**: アプリ層カウント方式は並行アクセスで突き抜ける。
    DynamoDBのTransactWriteItems化(deployment.md 記載)
-3. **実GitHubへの移行**: gh認証後 [docs/github-migration.md](docs/github-migration.md)
-   の手順で移行し、Actions実行履歴という一次証跡を回復する
+3. ~~実GitHubへの移行~~ → **完了(2026-07-06)**: `yukanamori/aidd-poc` に移行済み。
+   Issues #1〜#7、全ブランチ、実Actions CI success(run 28756211563)まで確認。
+   未完: ブランチ保護(privateリポジトリ+無料プランで403。public化 or Pro化は
+   人間の判断待ち)、claude.yml の実行(ANTHROPIC_API_KEYシークレット未設定)
 4. **IaC SAST(tfsec/checkov)・コンテナスキャン・ライセンス監査・mutation testing**:
    ADR-0004/0010の見送り判断を実運用時に再評価
 5. **claude.yml の実機検証**: actionlint(構文)までしか検証できていない。

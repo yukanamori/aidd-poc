@@ -203,4 +203,13 @@ ADR-0003の「認証が回復したら実GitHubへ移行する」に従い docs/
 - **ブランチ保護は403**: private リポジトリの無料プランでは利用不可
   (GitHub Pro化 or public化が必要)。ローカルhooksによる保護は引き続き有効。
   → 対応は人間の判断事項(可視性の変更は勝手に行わない)
-- ci.yml(make verify)が push トリガで実Actions実行中 → 結果は追記する
+- ci.yml(make verify)の実Actions実行: 初回 run 28755697069 は **FAIL=3**
+  - G4.1/G4.2: ubuntu-latest に terraform が同梱されない(ローカルとの環境差分)
+  - G3.1: vite preview が localhost(::1)にのみバインドされ 127.0.0.1 に届かない
+- **T-008**(setup-terraform + E2E起動30秒化・診断ログ)→ CI再実行で G4 解消、G3.1 残存。
+  受入基準「実CI success」を未達のままクローズした(反省点 → T-009レビューに記載)
+- **T-009**(vite preview --host 127.0.0.1 明示)→ **実CI run 28756211563 success** ✅
+  T-008で入れた診断ログが原因特定(起動済みだが到達不能=IPv6)に直結した
+- 教訓: 「ローカルCI=実CI」はスクリプト共有(単一の真実)だけでは成立しない。
+  実行環境(プリインストール、名前解決)の差分は実CIでしか検出できない
+  → retrospective.md に欠陥クラスとして追記
