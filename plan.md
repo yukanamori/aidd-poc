@@ -35,20 +35,17 @@ DoD = Definition of Done(機械検証可能な完了条件)。
 | 2 | ワークフロー戦略 v1 説明資料 + 主要ADR(題材選定、モデル割当、パイプライン設計、ナレッジ反証) | 資料内Mermaidがパーサでシンタックス検証を通る(G5.5) / ADR 4本以上 / `make verify` green | **完了** |
 | 3 | ハーネス実装(CLAUDE.md, hooks, カスタムコマンド, サブエージェント定義, チケットスクリプト) | hooks がテスト入力で期待動作(スクリプトの自動テスト)/ `make verify` green | **完了** (c52e380) |
 | 4 | PoCスキャフォールド(FE/BE/E2E基盤/CI本配線)= T-001 | FE build+test / BE build+test / E2E スモーク1本 green / `make verify` green | **完了** (d6e0779) |
-| 5+ | チケット駆動で機能開発(設計したワークフロー自身を使用)× 複数チケット | 各チケット: BDD受入基準→E2E/単体→実装→PRシミュレーション→CI green→マージ履歴 | 未着手 |
+| 5+ | チケット駆動で機能開発(設計したワークフロー自身を使用)× 複数チケット | 各チケット: BDD受入基準→E2E/単体→実装→PRシミュレーション→CI green→マージ履歴 | **完了**(T-002〜T-005、差し戻し0) |
 | 6 | IaC(Terraform)+ 静的検証 + デプロイ手順書 | `terraform fmt -check` + `terraform validate` green(verifyに組込) | 未着手 |
 | 7 | 自己修正ラウンド(PoCで見つけた欠陥のワークフローへの反映、品質基準の見直し) | 修正がADR/資料に反映され `make verify` green / 資料と実装の突合チェックスクリプト green | 未着手 |
 | 8 | 振り返りレポート + 最終整合性チェック | `retrospective.md` 存在 / 終了条件チェックスクリプト `scripts/check-done.sh` が exit 0 | 未着手 |
 
-## 現在のイテレーション: 5(機能チケット×4をワークフローで回す)
+## 現在のイテレーション: 6(IaC + AWSアダプタ)
 
-各チケット共通手順: start → test-author(fable-5=本セッション)がテスト固定(RED)→
-implementer(sonnetサブエージェント、テスト改変禁止)がGREEN化 → reviewer記録 → pr.sh
+- [ ] T-006: Terraform(S3+CloudFront/API GW/Lambda/DynamoDB)+ デプロイ手順書
+      → DoD: G4.1/G4.2 が SKIP→PASS、docs/deployment.md 存在
+- [ ] T-007: DynamoDBアダプタ(narrow interfaceのfakeで単体テスト)+ Lambdaエントリポイント
+      → DoD: go test PASS / 全ゲートgreen(ADR-0007の構造記載との整合のため)
 
-- [ ] T-002 タスク作成
-- [ ] T-003 状態遷移
-- [ ] T-004 WIP制限
-- [ ] T-005 削除
-
-注: セッション開始時に .claude/agents が未ロードのため、implementerは
-Agentツール(general-purpose, model=sonnet)にimplementer契約を埋め込んで代替する
+以降: 7=自己修正ラウンド(implementer契約明文化、リンク切れチェック等)、
+8=振り返りレポート+最終整合性チェック+README
