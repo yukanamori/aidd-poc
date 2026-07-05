@@ -1,7 +1,7 @@
 ---
 id: T-010
 title: LocalStackによるDynamoDBアダプタ統合テストとterraform plan検証
-status: ready
+status: in_progress
 labels: infra
 created: 2026-07-05
 ---
