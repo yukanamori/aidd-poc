@@ -169,3 +169,21 @@ implementer(claude-sonnet)がGREEN化 → reviewer(fable-5)承認記録 → pr.s
    → quality-gates.md 運用ルールに追加
 6. E2Eのサーバ状態共有・IaC SAST(tfsec等)・E2Eリセットseam → 残課題として
    retrospective.md へ
+
+### イテレーション7: 自己修正ラウンド1
+
+- ADR-0010(fail-first原則、implementer契約明文化、ゲート変更のチケット分離、G5.7)
+- G5.7導入時のfail-first検証で実リンク切れ(workflow-strategy.md → retrospective.md)を
+  検出 → retrospective.md 作成で解消
+- コミット: `bd0850b`(PASS=28 SKIP=0 FAIL=0)
+
+### イテレーション8: 最終整合性チェック(ミッション完了)
+
+- README.md(成果物マップ・証跡の辿り方)/ scripts/tickets-to-issues.sh(移行手順3の実体)
+- scripts/check-done.sh(終了条件の機械検証)を作成。初回実行で自身のバグ
+  (grep -q の早期終了×pipefailによる偽陰性)を検出・修正 — fail-first原則の実演
+- gh auth status を最終確認: 依然未認証(ADR-0003のローカル代替のまま完了)
+- **check-done.sh exit 0 = 全終了条件充足を機械検証**
+  - ゲート: PASS=28 SKIP=0 FAIL=0
+  - 成果物: 資料・ADR10本・振り返り・README(突合G5.1/リンクG5.7 green)
+  - 証跡: PRマージ7件(全件Gates記録付き)/全チケットdone/レビュー承認7件

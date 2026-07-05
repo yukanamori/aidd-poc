@@ -36,16 +36,16 @@ DoD = Definition of Done(機械検証可能な完了条件)。
 | 3 | ハーネス実装(CLAUDE.md, hooks, カスタムコマンド, サブエージェント定義, チケットスクリプト) | hooks がテスト入力で期待動作(スクリプトの自動テスト)/ `make verify` green | **完了** (c52e380) |
 | 4 | PoCスキャフォールド(FE/BE/E2E基盤/CI本配線)= T-001 | FE build+test / BE build+test / E2E スモーク1本 green / `make verify` green | **完了** (d6e0779) |
 | 5+ | チケット駆動で機能開発(設計したワークフロー自身を使用)× 複数チケット | 各チケット: BDD受入基準→E2E/単体→実装→PRシミュレーション→CI green→マージ履歴 | **完了**(T-002〜T-005、差し戻し0) |
-| 6 | IaC(Terraform)+ 静的検証 + デプロイ手順書 | `terraform fmt -check` + `terraform validate` green(verifyに組込) | 未着手 |
-| 7 | 自己修正ラウンド(PoCで見つけた欠陥のワークフローへの反映、品質基準の見直し) | 修正がADR/資料に反映され `make verify` green / 資料と実装の突合チェックスクリプト green | 未着手 |
-| 8 | 振り返りレポート + 最終整合性チェック | `retrospective.md` 存在 / 終了条件チェックスクリプト `scripts/check-done.sh` が exit 0 | 未着手 |
+| 6 | IaC(Terraform)+ 静的検証 + デプロイ手順書 = T-006/T-007 | `terraform fmt -check` + `terraform validate` green(verifyに組込) | **完了**(SKIP=0達成) |
+| 7 | 自己修正ラウンド(PoCで見つけた欠陥のワークフローへの反映、品質基準の見直し) | 修正がADR/資料に反映され `make verify` green / 資料と実装の突合チェックスクリプト green | **完了**(ADR-0010, bd0850b) |
+| 8 | 振り返りレポート + 最終整合性チェック | `retrospective.md` 存在 / 終了条件チェックスクリプト `scripts/check-done.sh` が exit 0 | **完了**(check-done.sh exit 0) |
 
-## 現在のイテレーション: 6(IaC + AWSアダプタ)
+## 状態: ミッション完了(2026-07-05)
 
-- [ ] T-006: Terraform(S3+CloudFront/API GW/Lambda/DynamoDB)+ デプロイ手順書
-      → DoD: G4.1/G4.2 が SKIP→PASS、docs/deployment.md 存在
-- [ ] T-007: DynamoDBアダプタ(narrow interfaceのfakeで単体テスト)+ Lambdaエントリポイント
-      → DoD: go test PASS / 全ゲートgreen(ADR-0007の構造記載との整合のため)
+全イテレーション完了。終了条件は `bash scripts/check-done.sh` が exit 0 で機械検証済み:
 
-以降: 7=自己修正ラウンド(implementer契約明文化、リンク切れチェック等)、
-8=振り返りレポート+最終整合性チェック+README
+1. 品質ゲート: PASS=28 SKIP=0 FAIL=0
+2. 成果物: 説明資料・ADR10本・振り返り・README すべて存在、突合(G5.1)・リンク(G5.7)green
+3. 証跡: PRマージ7件(Gates記録付き)・全チケットdone・レビュー承認7件・featブランチ7本
+
+再開・拡張時は README.md → retrospective.md「残課題」から着手すること。
