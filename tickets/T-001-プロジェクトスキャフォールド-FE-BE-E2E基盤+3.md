@@ -1,7 +1,7 @@
 ---
 id: T-001
 title: プロジェクトスキャフォールド(FE/BE/E2E基盤+3列ボード表示)
-status: review
+status: done
 labels: scaffold
 created: 2026-07-05
 ---
