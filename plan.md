@@ -33,19 +33,22 @@ DoD = Definition of Done(機械検証可能な完了条件)。
 | 0 | ブートストラップ(plan/progress/ADR基盤、環境制約の記録) | `plan.md` `progress.md` `docs/adr/0001` `0002` `0003` が存在し `git log` にコミットがある | **完了** (8de89c8) |
 | 1 | フェーズ0: 品質基準の定義とゲート実装 | `make verify` が exit 0 / `docs/quality-gates.md` の全項目が verify スクリプト内にコマンドとして存在(grep照合) | **完了** (543acbd) |
 | 2 | ワークフロー戦略 v1 説明資料 + 主要ADR(題材選定、モデル割当、パイプライン設計、ナレッジ反証) | 資料内Mermaidがパーサでシンタックス検証を通る(G5.5) / ADR 4本以上 / `make verify` green | **完了** |
-| 3 | ハーネス実装(CLAUDE.md, hooks, カスタムコマンド, サブエージェント定義, チケットスクリプト) | hooks がテスト入力で期待動作(スクリプトの自動テスト)/ `make verify` green | 未着手 |
-| 4 | PoCスキャフォールド(FE/BE/E2E基盤/CI本配線) | FE build+test / BE build+test / E2E スモーク1本 green / `make verify` green | 未着手 |
+| 3 | ハーネス実装(CLAUDE.md, hooks, カスタムコマンド, サブエージェント定義, チケットスクリプト) | hooks がテスト入力で期待動作(スクリプトの自動テスト)/ `make verify` green | **完了** (c52e380) |
+| 4 | PoCスキャフォールド(FE/BE/E2E基盤/CI本配線)= T-001 | FE build+test / BE build+test / E2E スモーク1本 green / `make verify` green | **完了** (d6e0779) |
 | 5+ | チケット駆動で機能開発(設計したワークフロー自身を使用)× 複数チケット | 各チケット: BDD受入基準→E2E/単体→実装→PRシミュレーション→CI green→マージ履歴 | 未着手 |
 | 6 | IaC(Terraform)+ 静的検証 + デプロイ手順書 | `terraform fmt -check` + `terraform validate` green(verifyに組込) | 未着手 |
 | 7 | 自己修正ラウンド(PoCで見つけた欠陥のワークフローへの反映、品質基準の見直し) | 修正がADR/資料に反映され `make verify` green / 資料と実装の突合チェックスクリプト green | 未着手 |
 | 8 | 振り返りレポート + 最終整合性チェック | `retrospective.md` 存在 / 終了条件チェックスクリプト `scripts/check-done.sh` が exit 0 | 未着手 |
 
-## 現在のイテレーション: 3(ハーネス実装)
+## 現在のイテレーション: 5(機能チケット×4をワークフローで回す)
 
-- [ ] CLAUDE.md(規約・ゲート・チケット手順)
-- [ ] .claude/hooks(PreToolUse: main保護/force push遮断、PostToolUse: 自動整形)+ hooksの自動テスト
-- [ ] .claude/agents(planner/test-author/implementer/reviewer、ADR-0008準拠)
-- [ ] .claude/commands(/ticket-start /pr-simulate /new-ticket)
-- [ ] scripts/ticket.sh(起票・遷移)、scripts/pr.sh(PRシミュレーション+マージ)
-- [ ] .github/workflows(ci.yml / claude.yml)→ G5.3 actionlint
-- [ ] tickets/ 形式チェッカー scripts/check-tickets.sh(G5.4)
+各チケット共通手順: start → test-author(fable-5=本セッション)がテスト固定(RED)→
+implementer(sonnetサブエージェント、テスト改変禁止)がGREEN化 → reviewer記録 → pr.sh
+
+- [ ] T-002 タスク作成
+- [ ] T-003 状態遷移
+- [ ] T-004 WIP制限
+- [ ] T-005 削除
+
+注: セッション開始時に .claude/agents が未ロードのため、implementerは
+Agentツール(general-purpose, model=sonnet)にimplementer契約を埋め込んで代替する

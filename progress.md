@@ -90,3 +90,32 @@ docs/deployment.md は未作成のままリンクされている(イテレーシ
 要求する設計にした。reviewerの判定そのものはAIの出力だが、記録ファイルの存在と
 verify green という2つの機械検証を直列に置くことで「レビューを飛ばしてマージ」は
 構造的に不可能になった。
+- イテレーション3完了コミット: `c52e380`
+
+### イテレーション4: T-001 スキャフォールド(ワークフロー初適用)
+
+**実施:**
+- planner: T-001〜T-005を起票(受入基準/文脈ポインタ/スコープ外)。
+  ticket.sh の多バイトslugバグを修正(詰まり④: バイト切り詰め→不正UTF-8ファイル名でI/Oエラー)
+- T-001をワークフロー通り実施: ticket.sh start → E2E+単体テスト固定(RED確認)→
+  実装(GREEN)→ reviewer承認記録 → pr.sh(verify green)→ --no-ff マージ
+- スキャフォールドは「規約を定める設計作業」としてADR-0008のarchitect(fable-5=本セッション)
+  が実施。T-002以降の実装はimplementer(sonnet)へ委譲する
+- 最終 `make verify`: **PASS=25 SKIP=2(infraのみ)FAIL=0**
+
+**途中の詰まり・発見:**
+- 詰まり⑤: cd相対パスでe2e/backendに誤ってgo mod init(絶対パス徹底で解消)
+- create-viteの既定がoxlint+TS6+Vite8に変わっていた → ゲート定義(eslint)に合わせて
+  eslint構成へ置換
+- RTLの自動クリーンアップにはvitest globals:true が必要(3列テストが重複DOMで失敗→解明)
+- react-hooks v6 の set-state-in-effect ルールにより、effect内fetchをPromiseコールバック形式に
+- go-coverage.sh: -coverpkg併用時にブロックがテストパッケージ数分重複することを発見、
+  ブロック単位の正規化で修正(当初44%→正しくは100%)
+- G6.1が依存ゼロのgo.sum非存在を誤検出 → 基準を精緻化(レビュー記録に承認理由、
+  「ゲート変更はチケットを分ける」を運用ルール化する宿題)
+
+**ワークフロー検証の観点(振り返り):**
+- 「テスト先行→実装」は機能した。REDの確認により受入基準の曖昧さが実装前に露呈する
+  効果を実際に確認(region roleの命名など)
+- 品質ゲートがscaffold段階の設定ミス(coverage集計、lint設定)を早期に検出。
+  シフトレフトの実効性を確認
