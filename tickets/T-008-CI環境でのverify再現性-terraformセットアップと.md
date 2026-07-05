@@ -1,7 +1,7 @@
 ---
 id: T-008
 title: CI環境でのverify再現性(terraformセットアップとE2E起動の堅牢化)
-status: ready
+status: in_progress
 labels: ci
 created: 2026-07-05
 ---
