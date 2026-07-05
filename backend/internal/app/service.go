@@ -5,11 +5,16 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
+	"fmt"
 	"time"
 
 	"kanban/internal/domain"
 	"kanban/internal/port"
 )
+
+// ErrTaskNotFound はIDに対応するタスクが存在しないときの sentinel エラー。
+var ErrTaskNotFound = errors.New("タスクが見つかりません")
 
 type TaskService struct {
 	repo port.TaskRepository
@@ -32,6 +37,27 @@ func (s *TaskService) CreateTask(ctx context.Context, title string) (domain.Task
 	}
 	task := domain.NewTask(newTaskID(), taskTitle, time.Now())
 	if err := s.repo.Create(ctx, task); err != nil {
+		return domain.Task{}, err
+	}
+	return task, nil
+}
+
+// MoveTask はタスクを別の列へ移す。隣接列間以外への遷移は domain.ErrInvalidTransition、
+// 存在しないIDは ErrTaskNotFound を返す。失敗時は永続化を変更しない。
+func (s *TaskService) MoveTask(ctx context.Context, id string, to domain.Status) (domain.Task, error) {
+	task, err := s.repo.Get(ctx, id)
+	if err != nil {
+		if errors.Is(err, port.ErrNotFound) {
+			return domain.Task{}, fmt.Errorf("タスク %q: %w", id, ErrTaskNotFound)
+		}
+		return domain.Task{}, err
+	}
+	if err := domain.ValidateTransition(task.Status, to); err != nil {
+		return domain.Task{}, err
+	}
+	task.Status = to
+	task.UpdatedAt = time.Now()
+	if err := s.repo.Update(ctx, task); err != nil {
 		return domain.Task{}, err
 	}
 	return task, nil

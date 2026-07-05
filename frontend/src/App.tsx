@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import Board from './Board'
 import TaskForm from './TaskForm'
-import { createTask, listTasks } from './api/client'
-import type { Task } from './api/types'
+import { createTask, listTasks, moveTask } from './api/client'
+import type { Status, Task } from './api/types'
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([])
@@ -38,12 +38,25 @@ function App() {
     [refresh],
   )
 
+  const handleMove = useCallback(
+    async (id: string, to: Status) => {
+      try {
+        await moveTask(id, to)
+        setError(null)
+        refresh()
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e))
+      }
+    },
+    [refresh],
+  )
+
   return (
     <main>
       <h1>Kanban</h1>
       {error && <p role="alert">{error}</p>}
       <TaskForm onCreate={handleCreate} />
-      <Board tasks={tasks} />
+      <Board tasks={tasks} onMove={handleMove} />
     </main>
   )
 }

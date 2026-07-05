@@ -17,7 +17,7 @@
 
 | ID | 基準 | 合格条件 |
 |----|------|----------|
-| G1.1 | 型検査 | `tsc --noEmit` がエラー0 |
+| G1.1 | 型検査 | `tsc -b`(ビルドモード、referencesの全プロジェクト)がエラー0。※`tsc --noEmit` はソリューション型tsconfigでは何も検査しないため不可 |
 | G1.2 | Lint | `eslint .` が warning 0(`--max-warnings 0`) |
 | G1.3 | フォーマット | `prettier --check` 差分0 |
 | G1.4 | 単体テスト+カバレッジ | `vitest run --coverage` 成功、lines ≥ 80% / branches ≥ 70%(vitest設定で強制) |

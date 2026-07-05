@@ -8,12 +8,13 @@ const COLUMNS: { status: Status; label: string }[] = [
 
 interface BoardProps {
   tasks: Task[]
+  onMove: (id: string, to: Status) => void
 }
 
-export default function Board({ tasks }: BoardProps) {
+export default function Board({ tasks, onMove }: BoardProps) {
   return (
     <div className="board">
-      {COLUMNS.map(({ status, label }) => (
+      {COLUMNS.map(({ status, label }, index) => (
         <section key={status} className="column" aria-label={label}>
           <h2>{label}</h2>
           <ul>
@@ -22,6 +23,16 @@ export default function Board({ tasks }: BoardProps) {
               .map((t) => (
                 <li key={t.id} className="card">
                   {t.title}
+                  {index > 0 && (
+                    <button type="button" onClick={() => onMove(t.id, COLUMNS[index - 1].status)}>
+                      ←
+                    </button>
+                  )}
+                  {index < COLUMNS.length - 1 && (
+                    <button type="button" onClick={() => onMove(t.id, COLUMNS[index + 1].status)}>
+                      →
+                    </button>
+                  )}
                 </li>
               ))}
           </ul>

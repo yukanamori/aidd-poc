@@ -71,6 +71,34 @@ func NewHandler(svc *app.TaskService) http.Handler {
 		writeJSON(w, http.StatusCreated, toDTO(task))
 	})
 
+	mux.HandleFunc("POST /api/tasks/{id}/move", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			To string `json:"to"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "bad_request", "リクエストボディが不正です")
+			return
+		}
+		to, err := domain.ParseStatus(body.To)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "invalid_status", err.Error())
+			return
+		}
+		task, err := svc.MoveTask(r.Context(), r.PathValue("id"), to)
+		if err != nil {
+			switch {
+			case errors.Is(err, app.ErrTaskNotFound):
+				writeError(w, http.StatusNotFound, "not_found", err.Error())
+			case errors.Is(err, domain.ErrInvalidTransition):
+				writeError(w, http.StatusUnprocessableEntity, "invalid_transition", err.Error())
+			default:
+				writeError(w, http.StatusInternalServerError, "internal", err.Error())
+			}
+			return
+		}
+		writeJSON(w, http.StatusOK, toDTO(task))
+	})
+
 	return mux
 }
 
