@@ -91,6 +91,8 @@ func NewHandler(svc *app.TaskService) http.Handler {
 				writeError(w, http.StatusNotFound, "not_found", err.Error())
 			case errors.Is(err, domain.ErrInvalidTransition):
 				writeError(w, http.StatusUnprocessableEntity, "invalid_transition", err.Error())
+			case errors.Is(err, domain.ErrWIPLimitExceeded):
+				writeError(w, http.StatusUnprocessableEntity, "wip_limit", err.Error())
 			default:
 				writeError(w, http.StatusInternalServerError, "internal", err.Error())
 			}

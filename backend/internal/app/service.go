@@ -43,7 +43,8 @@ func (s *TaskService) CreateTask(ctx context.Context, title string) (domain.Task
 }
 
 // MoveTask はタスクを別の列へ移す。隣接列間以外への遷移は domain.ErrInvalidTransition、
-// 存在しないIDは ErrTaskNotFound を返す。失敗時は永続化を変更しない。
+// 存在しないIDは ErrTaskNotFound、Doing列がWIP制限(domain.DoingWIPLimit)に達している
+// 状態でのDoingへの流入は domain.ErrWIPLimitExceeded を返す。失敗時は永続化を変更しない。
 func (s *TaskService) MoveTask(ctx context.Context, id string, to domain.Status) (domain.Task, error) {
 	task, err := s.repo.Get(ctx, id)
 	if err != nil {
@@ -55,12 +56,36 @@ func (s *TaskService) MoveTask(ctx context.Context, id string, to domain.Status)
 	if err := domain.ValidateTransition(task.Status, to); err != nil {
 		return domain.Task{}, err
 	}
+	if to == domain.StatusDoing {
+		doingCount, err := s.countByStatus(ctx, domain.StatusDoing)
+		if err != nil {
+			return domain.Task{}, err
+		}
+		if err := domain.ValidateWIPLimit(to, doingCount); err != nil {
+			return domain.Task{}, err
+		}
+	}
 	task.Status = to
 	task.UpdatedAt = time.Now()
 	if err := s.repo.Update(ctx, task); err != nil {
 		return domain.Task{}, err
 	}
 	return task, nil
+}
+
+// countByStatus は指定した状態のタスク数を数える(WIP制限の判定に使う)。
+func (s *TaskService) countByStatus(ctx context.Context, status domain.Status) (int, error) {
+	tasks, err := s.repo.List(ctx)
+	if err != nil {
+		return 0, err
+	}
+	count := 0
+	for _, t := range tasks {
+		if t.Status == status {
+			count++
+		}
+	}
+	return count, nil
 }
 
 // newTaskID は一意なタスクIDを生成する(外部依存を増やさないため標準ライブラリのみ使用)。
