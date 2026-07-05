@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+.terraform/
+*.tfstate*
+.env
+.playwright/
+test-results/
+playwright-report/
+backend/bin/
+tmp/
