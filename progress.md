@@ -67,3 +67,26 @@
 **振り返り(イテレーション2):** 資料内の相対リンク切れはゲートで検出されない。
 docs/deployment.md は未作成のままリンクされている(イテレーション6で作成予定)。
 リンクチェックをG5に足すか検討 → イテレーション7(自己修正)の候補として記録
+- イテレーション2完了コミット: `d687d8e`
+
+### イテレーション3: ハーネス実装
+
+**実施:**
+- CLAUDE.md(絶対ルール5項+開発フロー+アーキテクチャ規約)
+- hooks: `guard-bash.sh`(force push/履歴改変/main直コミット/--no-verify を遮断。
+  アプリコードのmain直コミットは無条件禁止、メタ作業のみ AIDD_ALLOW_MAIN_COMMIT=1 で許可)
+  / `format-code.sh`(編集直後の自動整形)。`scripts/test-hooks.sh` で13ケースの
+  自動テスト(G5.6として品質ゲート化)
+- エージェント定義4種(planner/test-author/implementer/reviewer。モデル割当はADR-0008準拠、
+  implementerのみsonnet、他はfable-5セッション/inherit)
+- カスタムコマンド3種(/new-ticket /ticket-start /pr-simulate)
+- `scripts/ticket.sh`(起票・着手・レビュー遷移)/ `scripts/pr.sh`(レビュー承認記録+
+  verify green を機械検証して --no-ff マージ)/ `scripts/check-tickets.sh`(G5.4)
+- `.github/workflows/ci.yml`(make verify を呼ぶだけの薄いCI)/ `claude.yml`
+  (ai:readyラベルで自動着手)→ actionlint(G5.3)PASS
+- `make verify`: PASS=7 SKIP=19 FAIL=0
+
+**振り返り(イテレーション3):** pr.sh は「レビュー記録に『判定: 承認』がある」ことを
+要求する設計にした。reviewerの判定そのものはAIの出力だが、記録ファイルの存在と
+verify green という2つの機械検証を直列に置くことで「レビューを飛ばしてマージ」は
+構造的に不可能になった。

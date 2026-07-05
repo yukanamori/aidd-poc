@@ -1,0 +1,34 @@
+# CI: ローカルの make verify と同一スクリプトを実行する(単一の真実。ADR-0004)
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # required check 名はこのジョブ名(verify)。ブランチ保護で必須化する(docs/github-migration.md)
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned analysis tools
+        run: make tools
+      - name: Install Playwright browsers (E2E)
+        run: |
+          if [ -f e2e/package.json ]; then
+            cd e2e && npm ci && npx playwright install --with-deps chromium
+          fi
+      - name: Quality gates
+        run: make verify

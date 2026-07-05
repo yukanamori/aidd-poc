@@ -60,6 +60,7 @@
 | G5.3 | Actions定義の構文 | `.github/workflows/*.yml` が actionlint(なければYAMLパース)を通る |
 | G5.4 | チケット形式 | `tickets/*.md` 全件にフロントマター(id/title/status/受入基準)が存在 |
 | G5.5 | Mermaid構文 | `docs/**/*.md` 等のmermaidブロックがmermaidパーサを通る(`scripts/mermaid-check/check.mjs`) |
+| G5.6 | hooksの動作 | `scripts/test-hooks.sh` が全ケース成功(遮断すべき操作を遮断し、通すべき操作を通す) |
 
 ### G6: ビルド再現性(常時)
 

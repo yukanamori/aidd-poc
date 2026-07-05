@@ -100,6 +100,11 @@ if compgen -G "$ROOT/tickets/T-*.md" >/dev/null; then
 else
   skip G5.4 "tickets/ 未作成"
 fi
+if [ -f "$ROOT/.claude/hooks/guard-bash.sh" ]; then
+  gate G5.6 "hooksの自動テスト" "bash '$ROOT/scripts/test-hooks.sh'"
+else
+  skip G5.6 "hooks 未作成"
+fi
 
 ### G6: ビルド再現性(常時)
 G61_CMD="true"

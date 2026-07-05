@@ -1,0 +1,36 @@
+# チケット自動着手: Issue に ai:ready ラベルが付くと Claude Code が
+# チケットを取得し、ブランチ作成→受入テスト固定→実装→PR作成まで行う(ADR-0009)。
+# 必要シークレット: ANTHROPIC_API_KEY
+name: claude-ticket-pipeline
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  take-ticket:
+    if: github.event.label.name == 'ai:ready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Claude Code がチケットに着手
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Issue #${{ github.event.issue.number }} のチケットに着手せよ。
+            リポジトリの CLAUDE.md と docs/workflow-strategy.md §3 のワークフローに従うこと:
+            1. ラベルを ai:in-progress に変更
+            2. ブランチ feat/T-${{ github.event.issue.number }} を作成
+            3. 受入基準をテストに固定(RED確認)→ 実装で green 化(make verify)
+            4. PR を作成し、本文にチケットID・受入基準の検証結果・テスト改変有無を記載
+            5. ラベルを ai:review に変更
+          claude_args: |
+            --allowedTools "Bash(make:*),Bash(git:*),Bash(gh:*),Read,Edit,Write,Glob,Grep"
