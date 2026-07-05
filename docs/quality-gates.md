@@ -61,6 +61,7 @@
 | G5.4 | チケット形式 | `tickets/*.md` 全件にフロントマター(id/title/status/受入基準)が存在 |
 | G5.5 | Mermaid構文 | `docs/**/*.md` 等のmermaidブロックがmermaidパーサを通る(`scripts/mermaid-check/check.mjs`) |
 | G5.6 | hooksの動作 | `scripts/test-hooks.sh` が全ケース成功(遮断すべき操作を遮断し、通すべき操作を通す) |
+| G5.7 | リンク整合性 | `docs/` `tickets/` ルート直下のMarkdownに相対リンク切れがない(`scripts/check-links.sh`) |
 
 ### G6: ビルド再現性(常時)
 
@@ -73,4 +74,8 @@
 
 1. **マージゲート**: `scripts/pr.sh`(PRシミュレーション)は `make verify` green 以外でマージ不可
 2. **証跡**: ゲート結果サマリはマージコミットメッセージに記録される
-3. **自己修正**: ゲートが実態に合わない(過剰・過小)と判明した場合、ADRを起こして変更する
+3. **自己修正**: ゲートが実態に合わない(過剰・過小)と判明した場合、ADRを起こして変更する。
+   機能実装と同一チケットでのゲート変更は禁止(CLAUDE.md ルール6)
+4. **fail-first検証**: 新しいゲートは導入時に一度「本物のエラー」を与えて FAIL することを
+   確認してから信頼する(G1.1が `tsc --noEmit` の空回りで偽PASSしていた事故の再発防止。
+   ADR-0010)

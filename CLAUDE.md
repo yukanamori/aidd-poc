@@ -14,6 +14,9 @@
    テスト変更が必要ならPR説明に理由を書き、reviewerの承認を得る
 4. **force push・履歴改変は禁止**(hooksで遮断される)
 5. **AWSの実リソースは作成しない。** Terraformは fmt/validate まで
+6. **ゲート定義の変更(quality-gates.md / verify.sh)は機能実装と同じチケットで
+   行わない。** 独立したチケットまたはイテレーション境界で、理由をADRか
+   progress.mdに記録して行う(ADR-0010)
 
 ## 開発フロー(1チケット)
 

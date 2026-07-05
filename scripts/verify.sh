@@ -107,6 +107,7 @@ if [ -f "$ROOT/.claude/hooks/guard-bash.sh" ]; then
 else
   skip G5.6 "hooks 未作成"
 fi
+gate G5.7 "Markdown相対リンク切れ" "bash '$ROOT/scripts/check-links.sh'"
 
 ### G6: ビルド再現性(常時)
 G61_CMD="true"

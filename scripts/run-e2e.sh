@@ -22,9 +22,11 @@ wait_for() { # url name
   echo "NG: $2 が起動しない($1)"; return 1
 }
 
-# バックエンド(インメモリ)
-(cd "$ROOT/backend" && go build -o /tmp/kanban-server ./cmd/server)
-PORT=$BE_PORT /tmp/kanban-server &
+# バックエンド(インメモリ)。ビルド先は共有/tmpの固定パスを避ける(T-001レビュー指摘)
+BIN_DIR=$(mktemp -d)
+trap 'rm -rf "$BIN_DIR"; cleanup' EXIT
+(cd "$ROOT/backend" && go build -o "$BIN_DIR/kanban-server" ./cmd/server)
+PORT=$BE_PORT "$BIN_DIR/kanban-server" &
 BE_PID=$!
 wait_for "http://127.0.0.1:$BE_PORT/api/healthz" backend
 
