@@ -35,7 +35,9 @@ echo "=== quality gates (FE=$HAS_FE BE=$HAS_BE E2E=$HAS_E2E IaC=$HAS_IAC) ==="
 ### G1: フロントエンド
 if $HAS_FE; then
   gate G1.0 "依存インストール(npm ci)" "cd '$ROOT/frontend' && npm ci --silent"
-  gate G1.1 "型検査 tsc --noEmit" "cd '$ROOT/frontend' && npx tsc --noEmit"
+  # 注意: ソリューション型tsconfig(referencesのみ)では `tsc --noEmit` は何も検査しない。
+  # 必ずビルドモード(-b)で全プロジェクトを検査する(progress.md イテレーション5参照)
+  gate G1.1 "型検査 tsc -b(全プロジェクト)" "cd '$ROOT/frontend' && npx tsc -b"
   gate G1.2 "eslint --max-warnings 0" "cd '$ROOT/frontend' && npx eslint . --max-warnings 0"
   gate G1.3 "prettier --check" "cd '$ROOT/frontend' && npx prettier --check ."
   gate G1.4 "vitest カバレッジ(lines>=80,branches>=70)" "cd '$ROOT/frontend' && npx vitest run --coverage"
